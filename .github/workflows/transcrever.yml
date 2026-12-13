@@ -11,11 +11,11 @@ jobs:
       - run: pip install -q faster-whisper==1.1.1
       - name: abrir o audio cifrado
         env: { PASSE: "${{ secrets.PASSE }}" }
-        run: mkdir audio && openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass env:PASSE -in audio.tar.enc | tar -C audio -xf -
+        run: mkdir audio && printf "%s" "$PASSE" > /tmp/p && gpg --batch --pinentry-mode loopback --passphrase-file /tmp/p -d audio.tar.gpg | tar -C audio -xf -
       - run: python transcrever.py
         env: { MODELO: medium }
       - name: cifrar a saida
         env: { PASSE: "${{ secrets.PASSE }}" }
-        run: mkdir saida && openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -pass env:PASSE -in transcricoes.md -out saida/transcricoes.md.enc
+        run: mkdir saida && printf "%s" "$PASSE" > /tmp/p && gpg --batch --pinentry-mode loopback --passphrase-file /tmp/p --symmetric --cipher-algo AES256 -o saida/transcricoes.md.gpg transcricoes.md
       - uses: actions/upload-artifact@v4
-        with: { name: saida, path: saida/transcricoes.md.enc, retention-days: 3 }
+        with: { name: saida, path: saida/transcricoes.md.gpg, retention-days: 3 }
