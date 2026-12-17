@@ -12,8 +12,8 @@ m = WhisperModel(os.environ.get("MODELO", "medium"), device="cpu", compute_type=
 out = ["# Transcrições do lote\n"]
 for f in sorted(glob.glob("audio/*.opus")):
     a = carregar(f)
-    segs, info = m.transcribe(a, language="pt", vad_filter=True)
-    out.append(f"\n## {os.path.basename(f)} — {len(a)/16000:.1f} s\n")
+    segs, info = m.transcribe(a, language=None, vad_filter=True)
+    out.append(f"\n## {os.path.basename(f)} — {len(a)/16000:.1f} s — idioma {info.language}\n")
     linhas = [f"[{s.start:05.1f}–{s.end:05.1f}] {s.text.strip()}" for s in segs]
     out.append("\n".join(linhas) if linhas else "sem fala")
 open("transcricoes.md", "w", encoding="utf-8").write("\n".join(out) + "\n")
